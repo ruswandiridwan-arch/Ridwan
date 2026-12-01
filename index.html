@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="Toko Putri - Belanja Hemat, Harga Bersahabat. Grosir dan eceran.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Toko Putri</title>
+<style>
+:root{--bg:#090909;--panel:#171717;--panel2:#202020;--gold:#ffc629;--cream:#fff9ec;--muted:#b9b9b9;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:82px}
+header{position:sticky;top:0;z-index:5;background:#101010ee;border-bottom:1px solid #33290f;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(12px)}
+.brand{font-size:23px;font-weight:900;letter-spacing:.2px}.brand span{color:var(--gold)}.count{font-size:12px;color:var(--gold)}
+main{max-width:760px;margin:auto;padding:16px}
+.hero{background:linear-gradient(120deg,#ffd45b,#e6a900);color:#15110a;border-radius:20px;padding:20px;margin:14px 0 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hero h1{font-size:25px;line-height:1.12;margin:0 0 7px}.hero p{margin:0;font-size:13px}.hero .basket{font-size:48px}
+input,select{width:100%;border:1px solid #555;background:#191919;color:white;border-radius:13px;padding:13px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.search{margin:3px 0 16px}
+h2{font-size:19px;margin:20px 0 12px}
+.chips{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}
+.chip{white-space:nowrap;border:1px solid #5c4a1c;color:#f5d98a;background:#17130a;padding:8px 12px;border-radius:99px;font-size:12px}
+.chip.active{background:var(--gold);color:#171717;border-color:var(--gold);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product{background:var(--panel);border:1px solid #292929;border-radius:16px;padding:13px;min-width:0}
+.emoji{width:48px;height:48px;display:grid;place-items:center;background:#30250d;border-radius:12px;font-size:27px;margin-bottom:9px}
+.pname{font-weight:700;font-size:14px;min-height:38px}.cat{font-size:11px;color:var(--muted);margin:4px 0}.price{color:var(--gold);font-weight:800;margin:8px 0}
+button{border:0;border-radius:12px;padding:11px 13px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--gold);color:#15110a}.secondary{background:#30250d;color:var(--gold);border:1px solid #5c4a1c}.danger{background:#351919;color:#ffaaaa}.small{padding:8px 10px;font-size:12px}
+.add{width:100%}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#111;border-top:1px solid #3b3015;display:grid;grid-template-columns:repeat(4,1fr);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+nav button{background:transparent;color:var(--muted);font-size:11px;padding:8px 3px}nav button.active{color:var(--gold)}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.cartline,.adminline{background:var(--panel);border-radius:14px;padding:12px;margin:9px 0;display:flex;align-items:center;gap:10px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:5px 10px}
+.total{border-top:1px solid #3c321b;padding-top:14px;margin-top:14px;font-size:18px;color:var(--gold);font-weight:800}
+.muted{color:var(--muted);font-size:12px}.stock{font-size:11px;color:#9fdfaa;margin:5px 0}.stock.out{color:var(--red)}.adminbox{background:var(--panel);border:1px solid #333;border-radius:16px;padding:14px;margin:12px 0}.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.formgrid{display:grid;gap:9px;margin:12px 0}.actions{display:flex;gap:7px;flex-wrap:wrap}
+footer{text-align:center;color:#888;font-size:11px;padding:22px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="brand">♛ TOKO <span>PUTRI</span></div><div class="count" id="itemCount">0 item</div></header>
+<main id="app"></main>
+<nav>
+<button data-page="home" class="active">⌂<br>Beranda</button>
+<button data-page="category">▦<br>Kategori</button>
+<button data-page="cart">🛒<br>Keranjang</button>
+<button data-page="admin">⚙<br>Admin</button>
+</nav>
+<footer>Belanja Hemat, Harga Bersahabat · Grosir dan Eceran</footer>
+<script>
+const WA='6285720706134';
+const seed=[
+{id:1,name:'Beras Premium 5 kg',category:'Sembako',price:64000,emoji:'🌾'},
+{id:2,name:'Minyak Goreng 2 L',category:'Sembako',price:32000,emoji:'🫗'},
+{id:3,name:'Gula Pasir 1 kg',category:'Sembako',price:16000,emoji:'🍚'},
+{id:4,name:'Indomie Goreng',category:'Makanan',price:3500,emoji:'🍜'},
+{id:5,name:'Susu UHT 250 ml',category:'Minuman',price:8500,emoji:'🥛'},
+{id:6,name:'Air Mineral 600 ml',category:'Minuman',price:3000,emoji:'💧'},
+{id:7,name:'Sabun Mandi',category:'Perawatan',price:5000,emoji:'🧼'},
+{id:8,name:'Deterjen 800 g',category:'Rumah Tangga',price:18000,emoji:'🫧'}
+];
+let products=JSON.parse(localStorage.getItem('tp_products')||'null')||seed;
+products=products.map(p=>({...p,stock:Number.isFinite(Number(p.stock))?Number(p.stock):10}));
+let cart=JSON.parse(localStorage.getItem('tp_cart')||'{}');
+let page='home',category='Semua',search='',adminLoggedIn=sessionStorage.getItem('tp_admin')==='1';
+const ADMIN_PIN='1234';
+const cats=['Semua','Sembako','Minuman','Makanan','Perawatan','Rumah Tangga','Lainnya'];
+const rupiah=n=>'Rp'+Number(n).toLocaleString('id-ID');
+function save(){localStorage.setItem('tp_products',JSON.stringify(products));localStorage.setItem('tp_cart',JSON.stringify(cart));}
+function total(){return products.reduce((s,p)=>s+p.price*(cart[p.id]||0),0)}
+function count(){return Object.values(cart).reduce((a,b)=>a+b,0)}
+function setPage(p){page=p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+function productCard(p){const out=p.stock<=0;return `<article class="product"><div class="emoji">${p.emoji||'🛍️'}</div><div class="pname">${esc(p.name)}</div><div class="cat">${esc(p.category)}</div><div class="price">${rupiah(p.price)}</div><div class="stock ${out?'out':''}">${out?'Stok habis':'Stok: '+p.stock}</div><button class="primary add" onclick="add(${p.id})" ${out?'disabled':''}>${out?'Stok Habis':'＋ Tambah'}</button></article>`}
+function render(){
+ document.getElementById('itemCount').textContent=count()+' item';
+ const app=document.getElementById('app');
+ if(page==='home'||page==='category'){
+  const list=products.filter(p=>(category==='Semua'||p.category===category)&&p.name.toLowerCase().includes(search.toLowerCase()));
+  app.innerHTML=`${page==='home'?`<div class="hero"><div><h1>Belanja Hemat<br>Harga Bersahabat</h1><p>Kebutuhan harian lengkap · Grosir dan eceran</p></div><div class="basket">🛒</div></div>`:''}
+  <input class="search" id="search" placeholder="Cari produk di sini..." value="${esc(search)}">
+  <div class="chips">${cats.map(c=>`<button class="chip ${category===c?'active':''}" onclick="chooseCat('${c}')">${c}</button>`).join('')}</div>
+  <h2>${page==='home'?'Produk Toko Putri':'Belanja berdasarkan kategori'}</h2>
+  <div class="grid">${list.length?list.map(productCard).join(''):'<div class="empty">Produk tidak ditemukan.</div>'}</div>`;
+  document.getElementById('search').addEventListener('input',e=>{search=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById('search');el.focus();el.setSelectionRange(pos,pos)});
+ }else if(page==='cart'){
+  const selected=products.filter(p=>cart[p.id]>0);
+  app.innerHTML=`<h2>Keranjang Belanja</h2>${selected.length?selected.map(p=>`<div class="cartline"><div class="emoji">${p.emoji||'🛍️'}</div><div class="grow"><b>${esc(p.name)}</b><div class="price">${rupiah(p.price)}</div><div class="muted">Subtotal: ${rupiah(p.price*cart[p.id])}</div></div><div class="qty"><button class="secondary" onclick="changeQty(${p.id},-1)">−</button><b>${cart[p.id]}</b><button class="secondary" onclick="changeQty(${p.id},1)">＋</button></div></div>`).join(''):`<div class="empty">Keranjang masih kosong 🛒</div>`}
+  <div class="total row between"><span>Total belanja</span><span>${rupiah(total())}</span></div>
+  <p class="muted">Pesanan akan dikirim ke WhatsApp Toko Putri.</p>
+  <button class="primary" style="width:100%;margin-top:12px" onclick="checkout()" ${selected.length?'':'disabled'}>Pesan via WhatsApp</button>`;
+ }else{
+  if(!adminLoggedIn){app.innerHTML=`<div class="adminbox"><h2>🔐 Login Admin</h2><p class="muted">Masukkan PIN untuk membuka pengelolaan toko.</p><div class="formgrid"><input id="adminPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN admin"><button class="primary" onclick="adminLogin()">Masuk sebagai Admin</button></div><p class="muted">PIN awal: <b>1234</b>. Silakan ubah di kode sebelum dipakai secara serius.</p></div>`;return}
+  app.innerHTML=`<h2>Pengelolaan Toko</h2><p class="muted">Tambah, ubah, hapus produk, dan atur stok. Perubahan tersimpan di browser HP ini.</p>
+  <div class="formgrid"><input id="newName" placeholder="Nama produk"><input id="newPrice" type="number" min="1" placeholder="Harga (angka)"><input id="newStock" type="number" min="0" value="10" placeholder="Stok awal"><select id="newCat">${cats.slice(1).map(c=>`<option>${c}</option>`).join('')}</select><button class="primary" onclick="addProduct()">＋ Tambah Produk</button></div>
+  <h2>Daftar produk (${products.length})</h2>
+  ${products.map(p=>`<div class="adminline"><div class="grow"><b>${esc(p.name)}</b><div class="muted">${esc(p.category)} · ${rupiah(p.price)} · Stok ${p.stock}</div></div><div class="actions"><button class="secondary small" onclick="editProduct(${p.id})">Ubah</button><button class="secondary small" onclick="setStock(${p.id})">Stok</button><button class="danger small" onclick="deleteProduct(${p.id})">Hapus</button></div></div>`).join('')}
+  <p class="muted">Catatan: data tersimpan hanya di browser/perangkat ini. Belum tersinkron ke perangkat lain.</p><button class="secondary small" onclick="adminLogout()">Keluar Admin</button>`;
+ }
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function chooseCat(c){category=c;render()}
+function add(id){const p=products.find(x=>x.id===id);if(!p||p.stock<=0)return;if((cart[id]||0)>=p.stock){alert('Jumlah melebihi stok tersedia.');return}cart[id]=(cart[id]||0)+1;save();render()}
+function changeQty(id,n){cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];save();render()}
+function checkout(){
+ const selected=products.filter(p=>cart[p.id]>0);
+ if(selected.some(p=>(cart[p.id]||0)>p.stock)){alert('Ada jumlah pesanan yang melebihi stok.');render();return}
+ const lines=selected.map(p=>`${p.name} x${cart[p.id]} = ${rupiah(p.price*cart[p.id])}`);
+ const msg=`Halo Toko Putri, saya ingin memesan:\n${lines.join('\n')}\n\nTotal: ${rupiah(total())}`;
+ window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,'_blank');
+ selected.forEach(p=>p.stock=Math.max(0,p.stock-(cart[p.id]||0)));
+ cart={};save();render();
+}
+function addProduct(){
+ const name=document.getElementById('newName').value.trim(),price=Number(document.getElementById('newPrice').value),stock=Math.max(0,Number(document.getElementById('newStock').value)),cat=document.getElementById('newCat').value;
+ if(!name||!Number.isFinite(price)||price<=0){alert('Isi nama dan harga produk dengan benar.');return}
+ products.push({id:Date.now(),name,price,stock,category:cat,emoji:'🛍️'});save();render();
+}
+function editProduct(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ const name=prompt('Nama produk:',p.name);if(name===null)return;
+ const price=prompt('Harga produk:',p.price);if(price===null)return;
+ const n=Number(price);if(!name.trim()||!Number.isFinite(n)||n<=0){alert('Nama atau harga tidak valid.');return}
+ const cat=prompt('Kategori:',p.category);if(cat===null)return;
+ p.name=name.trim();p.price=n;p.category=cat.trim()||'Lainnya';save();render();
+}
+function setStock(id){const p=products.find(x=>x.id===id);if(!p)return;const v=prompt('Stok untuk '+p.name+':',p.stock);if(v===null)return;const n=Number(v);if(!Number.isInteger(n)||n<0){alert('Stok harus berupa angka 0 atau lebih.');return}p.stock=n;save();render()}
+function adminLogin(){const pin=document.getElementById('adminPin').value;if(pin===ADMIN_PIN){adminLoggedIn=true;sessionStorage.setItem('tp_admin','1');render()}else alert('PIN admin salah.')}
+function adminLogout(){adminLoggedIn=false;sessionStorage.removeItem('tp_admin');render()}
+function deleteProduct(id){if(confirm('Hapus produk ini?')){products=products.filter(p=>p.id!==id);delete cart[id];save();render()}}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
